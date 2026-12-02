@@ -19,28 +19,29 @@ export class HttpClientService {
     return this.http.get<T>(this.url(request, id), {
       headers: request.headers,
       params: request.params,
+      context: request.context,
     });
   }
 
   post<TResponse, TBody>(request: RequestParameters, body: TBody): Observable<TResponse> {
-    return this.http.post<TResponse>(this.url(request), body, { headers: request.headers });
+    return this.http.post<TResponse>(this.url(request), body, { headers: request.headers, context: request.context });
   }
 
   upload<T>(request: RequestParameters, id: string, body: FormData): Observable<HttpEvent<T>> {
     return this.http.post<T>(this.url(request, id), body, {
       headers: request.headers,
-      context: new HttpContext().set(SKIP_LOADING, true),
+      context: (request.context ?? new HttpContext()).set(SKIP_LOADING, true),
       observe: 'events',
       reportProgress: true,
     });
   }
 
   put<TResponse, TBody>(request: RequestParameters, id: string, body: TBody): Observable<TResponse> {
-    return this.http.put<TResponse>(this.url(request, id), body, { headers: request.headers });
+    return this.http.put<TResponse>(this.url(request, id), body, { headers: request.headers, context: request.context });
   }
 
   delete<T>(request: RequestParameters, id: string): Observable<T> {
-    return this.http.delete<T>(this.url(request, id), { headers: request.headers });
+    return this.http.delete<T>(this.url(request, id), { headers: request.headers, context: request.context });
   }
 
   private url(request: RequestParameters, id?: string): string {

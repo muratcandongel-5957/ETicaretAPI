@@ -30,6 +30,10 @@
           <h3 class="card-title h5">{{ product.name }}</h3>
           <p class="card-text">Fiyat: {{ product.price }}</p>
           <p class="card-text">Stok: {{ product.stock }}</p>
+          <button type="button" class="btn btn-outline-primary" (click)="addToBasket(product)"
+            [disabled]="product.stock <= 0 || adding() !== null">
+            {{ adding() === product.id ? 'Ekleniyor…' : product.stock > 0 ? 'Sepete ekle' : 'Stokta yok' }}
+          </button>
         </div>
       </article>
     </div>

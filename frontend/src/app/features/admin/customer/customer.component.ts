@@ -1,3 +1,4 @@
+import { wasHttpErrorHandled } from '../../../core/http/http-policies';
 import { Component, inject, OnInit } from '@angular/core';
 import { AlertifyService } from '../../../core/notifications/alertify.service';
 import { MessageType } from '../../../core/notifications/message-type';
@@ -21,9 +22,9 @@ export class AdminCustomerComponent implements OnInit {
         this.customers = customers;
         this.loading = false;
       },
-      error: () => {
+      error: (error: unknown) => {
         this.error = 'Müşteriler yüklenemedi.';
-        this.notifications.show(this.error, MessageType.Error);
+        if (!wasHttpErrorHandled(error)) this.notifications.show(this.error, MessageType.Error);
         this.loading = false;
       },
     });

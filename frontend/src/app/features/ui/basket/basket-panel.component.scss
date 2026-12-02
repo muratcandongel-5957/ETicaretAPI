@@ -1,0 +1,30 @@
+.basket-items {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.25rem;
+}
+
+.basket-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.basket-quantity, .basket-price, .basket-total {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.basket-quantity input { width: 5.25rem; }
+.basket-total { justify-content: space-between; flex-wrap: wrap; }
+.basket-total strong { margin-inline-start: 0.5rem; }
+
+@media (max-width: 600px) {
+  .basket-item { grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .basket-item > :first-child { grid-column: 1 / -1; }
+  .basket-price { justify-content: end; flex-wrap: wrap; }
+}

@@ -13,6 +13,8 @@ import { AdminOrderModule } from './order/order.module';
 import { AdminProductComponent } from './product/product.component';
 import { AdminProductModule } from './product/product.module';
 
+const loadAccess = () => import('./access/access-management.component').then(m => m.AccessManagementComponent);
+
 const routes: Routes = [
   {
     path: '',
@@ -20,9 +22,14 @@ const routes: Routes = [
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'dashboard', component: AdminDashboardComponent },
-      { path: 'orders', component: AdminOrderComponent },
-      { path: 'products', component: AdminProductComponent },
-      { path: 'customers', component: AdminCustomerComponent },
+      { path: 'orders', component: AdminOrderComponent, data: { permissions: ['orders.read'] } },
+      { path: 'products', component: AdminProductComponent, data: { permissions: ['products.read', 'products.create'] } },
+      { path: 'customers', component: AdminCustomerComponent, data: { permissions: ['customers.read'] } },
+      { path: 'roles', loadComponent: loadAccess, data: { permissions: ['admin'], section: 'roles' } },
+      { path: 'permissions', loadComponent: loadAccess, data: { permissions: ['admin'], section: 'permissions' } },
+      { path: 'users', loadComponent: loadAccess, data: { permissions: ['admin'], section: 'users' } },
+      { path: 'stock', loadComponent: () => import('./stock/stock.component').then(m => m.StockComponent),
+        data: { permissions: ['products.stock'] } },
     ],
   },
 ];

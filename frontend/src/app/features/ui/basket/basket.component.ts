@@ -1,8 +1,9 @@
 import { Component } from '@angular/core';
+import { BasketPanelComponent } from './basket-panel.component';
 
 @Component({
-  standalone: false,
   selector: 'app-ui-basket',
-  template: '<section class="feature-page"> <h2>Sepet</h2> <p>Sepetinizdeki ürünler</p> </section>',
+  imports: [BasketPanelComponent],
+  template: '<section class="feature-page"><h2>Alışveriş sepeti</h2><app-basket-panel /></section>',
 })
 export class UiBasketComponent {}

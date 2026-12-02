@@ -1,16 +1,23 @@
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { EMPTY } from 'rxjs';
 
 import { App } from './app';
 import { AppModule } from './app.module';
 import { AuthService } from './core/auth/auth.service';
+import { ProductRealtimeService } from './core/realtime/product-realtime.service';
+import { ShoppingRealtimeService } from './core/realtime/shopping-realtime.service';
 
 describe('App layouts', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AppModule],
-      providers: [provideHttpClientTesting()],
+      providers: [
+        provideHttpClientTesting(),
+        { provide: ProductRealtimeService, useValue: { changes: EMPTY } },
+        { provide: ShoppingRealtimeService, useValue: { basketChanges: EMPTY, orderChanges: EMPTY } },
+      ],
     }).compileComponents();
   });
 

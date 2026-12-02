@@ -1,0 +1,80 @@
+<section class="feature-page">
+  <h2>{{ section === 'roles' ? 'Rol yönetimi' : section === 'permissions' ? 'Endpoint yetkileri' : 'Kullanıcılar ve roller' }}</h2>
+  @if (error()) { <p class="alert alert-danger" role="alert">{{ error() }}</p> }
+  @if (notice()) { <p class="alert alert-success" role="status">{{ notice() }}</p> }
+  @switch (section) {
+    @case ('roles') {
+      <form class="row g-2 align-items-end my-3" (ngSubmit)="saveRole()">
+        <div class="col-sm-7">
+          <label for="role-name" class="form-label">Rol adı</label>
+          <input id="role-name" class="form-control" name="roleName" [(ngModel)]="roleName" maxlength="80" required />
+        </div>
+        <div class="col-auto"><button class="btn btn-primary" [disabled]="busy() || !roleName.trim()">{{ roleId ? 'Adı kaydet' : 'Rol oluştur' }}</button></div>
+        @if (roleId) { <div class="col-auto"><button type="button" class="btn btn-outline-secondary" (click)="selectRole('')">Vazgeç</button></div> }
+      </form>
+      <ul class="list-group">
+        @for (role of roles(); track role.id) {
+          <li class="list-group-item d-flex flex-wrap gap-2 align-items-center">
+            <strong class="me-auto">{{ role.name }}</strong>
+            @if (role.system) { <span class="text-secondary">Sistem rolü</span> }
+            @else {
+              <button type="button" class="btn btn-sm btn-outline-primary" [disabled]="busy()" (click)="selectRole(role.id)">Düzenle</button>
+              <button type="button" class="btn btn-sm btn-outline-danger" [disabled]="busy()" (click)="deleteRole(role)">Sil</button>
+            }
+          </li>
+        }
+      </ul>
+    }
+    @case ('permissions') {
+      <label for="permission-role" class="form-label mt-3">Rol seç</label>
+      <select id="permission-role" class="form-select mb-3" [ngModel]="roleId" (ngModelChange)="selectRole($event)">
+        <option value="">Rol seçin</option>
+        @for (role of roles(); track role.id) { @if (!role.system) { <option [value]="role.id">{{ role.name }}</option> } }
+      </select>
+      @if (roleId) {
+        <fieldset class="mb-3">
+          <legend class="h5">İzin verilen işlemler</legend>
+          @for (endpoint of endpoints(); track endpoint.key) {
+            <label class="d-flex align-items-start gap-3 border-bottom py-2">
+              <input type="checkbox" class="form-check-input" [checked]="permissionKeys.includes(endpoint.key)"
+                (change)="toggle(permissionKeys, endpoint.key, $any($event.target).checked)" />
+              <span>{{ endpoint.label }} <small class="d-block text-secondary">{{ endpoint.endpoint }}</small></span>
+            </label>
+          }
+        </fieldset>
+        <button class="btn btn-primary" [disabled]="busy()" (click)="savePermissions()">Yetkileri kaydet</button>
+      }
+    }
+    @case ('users') {
+      <form class="d-flex flex-wrap gap-2 mb-3 mt-3" (ngSubmit)="loadUsers(1)">
+        <input class="form-control w-auto" name="search" [(ngModel)]="search" placeholder="Ad veya e-posta" aria-label="Kullanıcı ara" maxlength="100" />
+        <button class="btn btn-outline-primary">Ara</button>
+      </form>
+      <ul class="list-group">
+        @for (user of users(); track user.id) {
+          <li class="list-group-item d-flex flex-wrap gap-2 align-items-center">
+            <div class="me-auto"><strong>{{ user.fullName }}</strong><span class="d-block text-secondary">{{ user.email }}</span>
+              @for (id of user.roleIds; track id) { <span class="badge text-bg-light me-1">{{ roleNameFor(id) }}</span> }
+            </div>
+            <button class="btn btn-sm btn-outline-primary" [disabled]="busy()" (click)="selectUser(user)">Rolleri düzenle</button>
+          </li>
+        } @empty { <li class="list-group-item">Kullanıcı bulunamadı.</li> }
+      </ul>
+      <div class="d-flex gap-2 align-items-center my-3">
+        <button class="btn btn-sm btn-outline-secondary" [disabled]="page === 1" (click)="loadUsers(page - 1)">Önceki</button>
+        <span>{{ page }}. sayfa</span>
+        <button class="btn btn-sm btn-outline-secondary" [disabled]="page * pageSize() >= total()" (click)="loadUsers(page + 1)">Sonraki</button>
+      </div>
+      @if (selectedUser; as user) {
+        <fieldset class="border rounded p-3">
+          <legend class="h5">{{ user.fullName }} için roller</legend>
+          @for (role of roles(); track role.id) {
+            <label class="d-block py-1"><input type="checkbox" class="form-check-input me-2"
+              [checked]="selectedRoleIds.includes(role.id)" (change)="toggle(selectedRoleIds, role.id, $any($event.target).checked)" />{{ role.name }}</label>
+          }
+          <button class="btn btn-primary mt-2" [disabled]="busy()" (click)="saveUser()">Rolleri kaydet</button>
+        </fieldset>
+      }
+    }
+  }
+</section>

@@ -1,0 +1,32 @@
+<section class="feature-page">
+  <h2>QR ile stok güncelle</h2>
+  <p>Ürün QR kodunu kameraya gösterin veya kodun görselini yükleyin.</p>
+  <div class="scan-layout">
+    <div class="scan-card">
+      <h3>Kamera</h3>
+      <video #preview [hidden]="!scanning()" autoplay muted playsinline aria-label="QR tarama önizlemesi"></video>
+      @if (scanning()) {
+        <button type="button" class="btn btn-outline-secondary" (click)="stopCamera()">Kamerayı kapat</button>
+      } @else {
+        <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="startCamera(preview)">Kamerayı aç</button>
+      }
+    </div>
+    <div class="scan-card">
+      <h3>Görselden oku</h3>
+      <label for="qr-image" class="form-label">QR kod görseli</label>
+      <input id="qr-image" type="file" class="form-control" accept="image/*" [disabled]="busy()" (change)="fromFile($any($event.target))" />
+    </div>
+  </div>
+  @if (error()) { <p class="alert alert-danger mt-3" role="alert">{{ error() }}</p> }
+  @if (notice()) { <p class="alert alert-success mt-3" role="status">{{ notice() }}</p> }
+  @if (product(); as item) {
+    <form class="scan-card mt-3" #form="ngForm" (ngSubmit)="save()">
+      <h3>{{ item.name }}</h3>
+      <p class="text-secondary">Mevcut stok: {{ item.stock }}</p>
+      <label for="new-stock" class="form-label">Yeni stok adedi</label>
+      <input id="new-stock" class="form-control w-auto" name="stock" type="number" min="0" max="2147483647" step="1"
+        [(ngModel)]="stock" required />
+      <button class="btn btn-primary mt-3" [disabled]="form.invalid || busy()">Stoku kaydet</button>
+    </form>
+  }
+</section>

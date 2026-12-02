@@ -5,6 +5,7 @@ import { ToastrModule } from 'ngx-toastr';
 
 import { App } from './app';
 import { authInterceptor } from './core/auth/auth.interceptor';
+import { globalErrorInterceptor } from './core/http/global-error.interceptor';
 import { AppRoutingModule } from './app-routing.module';
 import { loadingInterceptor } from './core/loading/loading.interceptor';
 import { LoadingOverlayComponent } from './shared/loading-overlay/loading-overlay.component';
@@ -28,7 +29,7 @@ import { LoadingOverlayComponent } from './shared/loading-overlay/loading-overla
       tapToDismiss: false,
     }),
   ],
-  providers: [provideHttpClient(withXhr(), withInterceptors([authInterceptor, loadingInterceptor]))],
+  providers: [provideHttpClient(withXhr(), withInterceptors([globalErrorInterceptor, authInterceptor, loadingInterceptor]))],
   bootstrap: [App],
 })
 export class AppModule {}

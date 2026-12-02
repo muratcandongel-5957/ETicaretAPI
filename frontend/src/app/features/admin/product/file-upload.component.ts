@@ -1,3 +1,4 @@
+import { wasHttpErrorHandled } from '../../../core/http/http-policies';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse, HttpEventType } from '@angular/common/http';
 import { ChangeDetectorRef, Component, inject, Input, OnChanges, OnDestroy } from '@angular/core';
@@ -116,7 +117,7 @@ export class FileUploadComponent implements OnChanges, OnDestroy {
         this.uploading = false;
         this.error = response.error?.message ??
           (response.status === 413 ? 'Görsel boyutu sınırı aşıldı.' : 'Görseller yüklenemedi.');
-        this.toasts.show(this.error, MessageType.Error);
+        if (!wasHttpErrorHandled(response)) this.toasts.show(this.error, MessageType.Error);
         this.changeDetector.markForCheck();
       },
     });
@@ -130,7 +131,7 @@ export class FileUploadComponent implements OnChanges, OnDestroy {
         this.loading = false;
         this.changeDetector.markForCheck();
       },
-      error: () => {
+      error: (error: unknown) => {
         this.error = 'Ürün görselleri yüklenemedi.';
         this.loading = false;
         this.changeDetector.markForCheck();

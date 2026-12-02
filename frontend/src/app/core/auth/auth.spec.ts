@@ -5,6 +5,7 @@ import { provideRouter, Router } from '@angular/router';
 import { AuthService, safeReturnUrl } from './auth.service';
 import { adminGuard, authGuard } from './auth.guard';
 import { authInterceptor } from './auth.interceptor';
+import { Observable } from 'rxjs';
 
 describe('Authentication', () => {
   beforeEach(() => TestBed.configureTestingModule({
@@ -20,7 +21,9 @@ describe('Authentication', () => {
   it('redirects anonymous visitors with returnUrl and refuses standard users admin access', () => {
     const router = TestBed.inject(Router);
     const state = { url: '/admin/products' } as any;
-    const denied = TestBed.runInInjectionContext(() => adminGuard({} as any, state));
+    let denied: any;
+    (TestBed.runInInjectionContext(() => adminGuard({} as any, state)) as Observable<any>).subscribe(value => denied = value);
+    TestBed.inject(HttpTestingController).expectOne('/api/auth/refresh').flush({}, { status: 401, statusText: 'Unauthorized' });
     expect(router.serializeUrl(denied as any)).toContain('returnUrl=%2Fadmin%2Fproducts');
     const auth = TestBed.inject(AuthService);
     auth.login({ email: 'user@example.com', password: 'pass' }).subscribe();

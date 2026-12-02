@@ -26,6 +26,28 @@ export interface Order {
   productIds: string[];
   createdDate: string;
   updatedDate: string | null;
+  basketId?: string | null;
+  lines?: OrderLine[];
+  total?: number | null;
+  completedAt?: string | null;
+  customerName?: string | null;
+  productNames?: string[];
+}
+
+export interface OrderSummary {
+  id: string;
+  customerName: string;
+  createdDate: string;
+  completedAt: string | null;
+  itemCount: number;
+  total: number | null;
+}
+
+export interface OrderLine {
+  productId: string;
+  productName: string;
+  quantity: number;
+  unitPrice: number;
 }
 
 export interface ProductInput {
@@ -64,6 +86,10 @@ export class CatalogApiService {
     });
   }
 
+  getManagedProductsPage(page: number, pageSize: number): Observable<ProductPage> {
+    return this.client.get<ProductPage>({ controller: 'products', action: 'manage/paged', params: { page, pageSize } });
+  }
+
   searchProducts(page: number, pageSize: number, filters: ProductSearchFilters): Observable<ProductPage> {
     const params: Record<string, string | number | boolean> = { page, pageSize };
     if (filters.name) params['name'] = filters.name;
@@ -99,5 +125,16 @@ export class CatalogApiService {
 
   getOrder(id: string): Observable<Order> {
     return this.client.get<Order>({ controller: 'orders' }, id);
+  }
+
+  getOrderPage(page: number, pageSize: number, search: string, completed?: boolean) {
+    const params: Record<string, string | boolean | number> = { page, pageSize };
+    if (search) params['search'] = search;
+    if (completed !== undefined) params['completed'] = completed;
+    return this.client.get<{ items: OrderSummary[]; total: number }>({ controller: 'orders', action: 'paged', params });
+  }
+
+  completeOrder(id: string) {
+    return this.client.post<{ id: string; completedAt: string }, object>({ controller: 'orders', action: id + '/complete' }, {});
   }
 }

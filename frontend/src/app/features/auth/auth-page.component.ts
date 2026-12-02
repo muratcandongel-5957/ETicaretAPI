@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -25,6 +25,7 @@ import { AuthService, safeReturnUrl } from '../../core/auth/auth.service';
       <p *ngIf="error" class="text-danger" role="alert">{{ error }}</p>
       <button class="btn btn-primary" [disabled]="form.invalid || busy">{{ busy ? 'Bekleyin…' : register ? 'Kayıt ol' : 'Giriş yap' }}</button>
     </form>
+    @if (!register) { <a class="d-inline-block mt-3" routerLink="/forgot-password">Parolamı unuttum</a> }
     <div class="d-grid gap-2 mt-3">
       <button *ngFor="let provider of providers" class="btn btn-outline-secondary" (click)="external(provider)">{{ provider }} ile devam et</button>
     </div>
@@ -35,12 +36,14 @@ export class AuthPageComponent {
   readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly changeDetector = inject(ChangeDetectorRef);
   readonly register = this.route.snapshot.routeConfig?.path === 'register';
   readonly returnUrl = safeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl'));
   fullName = ''; email = ''; password = ''; confirm = ''; busy = false;
-  error = this.route.snapshot.queryParamMap.has('externalError') ? 'Sosyal giriş tamamlanamadı. Aynı e-posta ile kayıtlı hesabınız varsa parola ile giriş yapın.' : '';
+  error = this.route.snapshot.queryParamMap.has('logoutError') ? 'Çıkış sunucuda doğrulanamadı. Bağlantınız düzeldiğinde tekrar çıkış yapın.'
+    : this.route.snapshot.queryParamMap.has('externalError') ? 'Sosyal giriş tamamlanamadı. Aynı e-posta ile kayıtlı hesabınız varsa parola ile giriş yapın.' : '';
   providers: string[] = [];
-  constructor() { this.auth.providers().subscribe({ next: p => this.providers = p, error: () => {} }); }
+  constructor() { this.auth.providers().subscribe({ next: p => { this.providers = p; this.changeDetector.markForCheck(); }, error: () => {} }); }
   external(provider: string): void { this.auth.external(provider, this.returnUrl); }
   submit(): void {
     if (this.busy) return;
@@ -50,7 +53,7 @@ export class AuthPageComponent {
       : this.auth.login({ email: this.email, password: this.password });
     request.subscribe({
       next: () => { this.busy = false; void this.router.navigateByUrl(this.returnUrl); },
-      error: e => { this.busy = false; this.error = e.error?.errors?.join?.(' ') || 'İşlem tamamlanamadı. Bilgilerinizi kontrol edin.'; },
+      error: e => { this.busy = false; this.error = e.error?.errors?.join?.(' ') || 'İşlem tamamlanamadı. Bilgilerinizi kontrol edin.'; this.changeDetector.markForCheck(); },
     });
   }
 }

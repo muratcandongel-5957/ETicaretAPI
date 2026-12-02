@@ -1,8 +1,12 @@
+import { wasHttpErrorHandled } from '../../../core/http/http-policies';
 import { ChangeDetectorRef, Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { PageEvent } from '@angular/material/paginator';
 import { Subscription } from 'rxjs';
 import { CatalogApiService, Product, ProductInput } from '../../../core/catalog-api.service';
+import { ProductRealtimeService } from '../../../core/realtime/product-realtime.service';
+import { AccessService } from '../../../core/auth/access.service';
+import { ProductQrComponent } from './product-qr.component';
 import { validationErrors } from '../../../core/http/validation-errors';
 import { AlertifyService } from '../../../core/notifications/alertify.service';
 import { MessageType } from '../../../core/notifications/message-type';
@@ -17,13 +21,16 @@ import { ProductImageDialogComponent, ProductImageDialogData } from './product-i
   templateUrl: './product.component.html',
 })
 export class AdminProductComponent implements OnInit, OnDestroy {
+  protected readonly access = inject(AccessService);
   private readonly catalog = inject(CatalogApiService);
+  private readonly realtime = inject(ProductRealtimeService);
   private readonly productService = inject(ProductService);
   private readonly notifications = inject(AlertifyService);
   private readonly toasts = inject(ToastrNotificationService);
   private readonly dialogs = inject(DialogService);
   private readonly changeDetector = inject(ChangeDetectorRef);
   private listRequest?: Subscription;
+  private changes?: Subscription;
 
   readonly displayedColumns = ['name', 'stock', 'price', 'actions'];
   readonly pageSizeOptions = [5, 10, 25, 50];
@@ -40,29 +47,42 @@ export class AdminProductComponent implements OnInit, OnDestroy {
   message = '';
 
   ngOnInit(): void {
+    if (!this.access.can('products.read')) {
+      this.loading = false;
+      return;
+    }
     this.loadProducts();
+    this.changes = this.realtime.changes.subscribe(() => this.loadProducts());
   }
 
   ngOnDestroy(): void {
     this.listRequest?.unsubscribe();
+    this.changes?.unsubscribe();
   }
 
   loadProducts(): void {
+    if (!this.access.can('products.read')) return;
     this.listRequest?.unsubscribe();
     this.loading = true;
     this.products = [];
-    this.listRequest = this.catalog.getProductsPage(this.pageIndex + 1, this.pageSize).subscribe({
+    this.listRequest = this.catalog.getManagedProductsPage(this.pageIndex + 1, this.pageSize).subscribe({
       next: (page) => {
+        const lastPage = Math.max(0, Math.ceil(page.totalCount / this.pageSize) - 1);
+        if (this.pageIndex > lastPage) {
+          this.pageIndex = lastPage;
+          this.loadProducts();
+          return;
+        }
         this.products = page.items;
         this.totalCount = page.totalCount;
         this.loading = false;
         this.error = '';
         this.changeDetector.markForCheck();
       },
-      error: () => {
+      error: (error: unknown) => {
         this.loading = false;
         this.error = 'Ürünler yüklenemedi.';
-        this.notifications.show(this.error, MessageType.Error);
+        if (!wasHttpErrorHandled(error)) this.notifications.show(this.error, MessageType.Error);
         this.changeDetector.markForCheck();
       },
     });
@@ -89,7 +109,7 @@ export class AdminProductComponent implements OnInit, OnDestroy {
 
   onProductDeleteFailed(error: unknown): void {
     const missing = error instanceof HttpErrorResponse && error.status === 404;
-    this.toasts.show(missing ? 'Ürün zaten silinmiş.' : 'Ürün silinemedi.',
+    if (!wasHttpErrorHandled(error)) this.toasts.show(missing ? 'Ürün zaten silinmiş.' : 'Ürün silinemedi.',
       missing ? MessageType.Warning : MessageType.Error);
     if (missing) {
       this.loadProducts();
@@ -109,6 +129,10 @@ export class AdminProductComponent implements OnInit, OnDestroy {
       { id: product.id, name: product.name },
       { width: '960px', ariaLabel: `${product.name} görselleri` },
     );
+  }
+
+  openQr(product: Product): void {
+    this.dialogs.open(ProductQrComponent, product, { width: '360px', ariaLabel: product.name + ' QR kodu' });
   }
 
   cancelEdit(): void {
@@ -148,7 +172,7 @@ export class AdminProductComponent implements OnInit, OnDestroy {
         this.fieldErrors = validationErrors(response, ['name', 'stock', 'price']);
         const hasFieldErrors = Object.keys(this.fieldErrors).length > 0;
         this.error = hasFieldErrors ? 'Ürün alanlarını kontrol edin.' : 'Ürün kaydedilemedi.';
-        this.toasts.show(this.error, hasFieldErrors ? MessageType.Warning : MessageType.Error);
+        if (!wasHttpErrorHandled(response)) this.toasts.show(this.error, hasFieldErrors ? MessageType.Warning : MessageType.Error);
       },
     });
   }

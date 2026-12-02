@@ -5,8 +5,6 @@ import { authGuard } from '../../core/auth/auth.guard';
 
 import { StoreLayoutComponent } from '../../layouts/store/store-layout.component';
 import { StoreLayoutModule } from '../../layouts/store/store-layout.module';
-import { UiBasketComponent } from './basket/basket.component';
-import { UiBasketModule } from './basket/basket.module';
 import { UiHomeComponent } from './home/home.component';
 import { UiHomeModule } from './home/home.module';
 import { UiProductComponent } from './product/product.component';
@@ -19,7 +17,8 @@ const routes: Routes = [
     children: [
       { path: '', component: UiHomeComponent, pathMatch: 'full' },
       { path: 'products', component: UiProductComponent },
-      { path: 'basket', component: UiBasketComponent, canActivate: [authGuard] },
+      { path: 'basket', canActivate: [authGuard], loadComponent: () =>
+        import('./basket/basket.component').then(module => module.UiBasketComponent) },
     ],
   },
 ];
@@ -30,7 +29,6 @@ const routes: Routes = [
     StoreLayoutModule,
     UiProductModule,
     UiHomeModule,
-    UiBasketModule,
     RouterModule.forChild(routes),
   ],
 })

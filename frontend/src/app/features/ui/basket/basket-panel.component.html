@@ -1,0 +1,64 @@
+@if (receipt(); as order) {
+  <div class="alert alert-success" role="status">
+    <strong>Siparişiniz oluşturuldu.</strong>
+    <span class="d-block">Sipariş no: {{ order.orderId }}</span>
+    Toplam: {{ order.total | currency:'TRY':'symbol':'1.0-0' }}
+  </div>
+}
+@if (error()) {
+  <p class="alert alert-danger" role="alert">{{ error() }}</p>
+  @if (!basket()) {
+    <button class="btn btn-outline-secondary" type="button" (click)="load()">Tekrar dene</button>
+  }
+}
+@if (basket(); as cart) {
+  @if (cart.items.length === 0) {
+    <p class="mb-3">Sepetiniz boş.</p>
+    <a routerLink="/products" class="btn btn-outline-primary" (click)="continueShopping.emit()">Ürünleri incele</a>
+  } @else {
+    <ul class="basket-items">
+      @for (item of cart.items; track item.id) {
+        <li class="basket-item">
+          <div>
+            <strong>{{ item.productName }}</strong>
+            <div class="text-secondary">{{ item.unitPrice | currency:'TRY':'symbol':'1.0-0' }} / adet</div>
+            @if (item.quantity > item.stock) {
+              <small class="text-danger">Mevcut stok: {{ item.stock }}</small>
+            }
+          </div>
+          <form class="basket-quantity" (submit)="$event.preventDefault(); update(item, quantity.valueAsNumber)">
+            <input #quantity class="form-control form-control-sm" type="number" required min="1" step="1"
+              [max]="item.stock" [value]="item.quantity" [attr.aria-label]="item.productName + ' adedi'" />
+            <button class="btn btn-sm btn-outline-primary" type="submit" [disabled]="busy() || item.stock === 0">
+              Güncelle
+            </button>
+          </form>
+          <div class="basket-price">
+            <span>{{ item.subtotal | currency:'TRY':'symbol':'1.0-0' }}</span>
+            <button class="btn btn-sm btn-outline-danger" type="button" [disabled]="busy()"
+              [attr.aria-label]="item.productName + ' ürününü sepetten çıkar'" (click)="remove(item)">Çıkar</button>
+          </div>
+        </li>
+      }
+    </ul>
+    <form #delivery="ngForm" class="basket-delivery" (ngSubmit)="checkout()">
+      <div class="mb-3">
+        <label for="basket-address" class="form-label">Teslimat adresi</label>
+        <textarea id="basket-address" rows="2" class="form-control" name="address"
+          [(ngModel)]="address" required maxlength="1000" autocomplete="street-address"></textarea>
+      </div>
+      <div class="mb-3">
+        <label for="basket-note" class="form-label">Sipariş notu <small>(isteğe bağlı)</small></label>
+        <input id="basket-note" class="form-control" name="note" [(ngModel)]="note" maxlength="1000" />
+      </div>
+      <div class="basket-total">
+        <p class="mb-0">Toplam <strong>{{ cart.total | currency:'TRY':'symbol':'1.0-0' }}</strong></p>
+        <button class="btn btn-primary" type="submit" [disabled]="busy() || delivery.invalid || !address.trim()">
+          Alışverişi tamamla
+        </button>
+      </div>
+    </form>
+  }
+} @else if (!error()) {
+  <p role="status">Sepet yükleniyor…</p>
+}

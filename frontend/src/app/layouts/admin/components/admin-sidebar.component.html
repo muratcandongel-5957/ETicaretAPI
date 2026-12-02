@@ -2,9 +2,15 @@
   <a class="admin-brand" routerLink="/admin/dashboard">ECommerce <span>Yönetim</span></a>
   <nav class="admin-nav" aria-label="Yönetim sayfaları">
     <a routerLink="/admin/dashboard" routerLinkActive="active">Gösterge paneli</a>
-    <a routerLink="/admin/orders" routerLinkActive="active">Siparişler</a>
-    <a routerLink="/admin/products" routerLinkActive="active">Ürünler</a>
-    <a routerLink="/admin/customers" routerLinkActive="active">Müşteriler</a>
+    @if (access.can('orders.read')) { <a routerLink="/admin/orders" routerLinkActive="active">Siparişler</a> }
+    @if (access.can('products.read') || access.can('products.create')) { <a routerLink="/admin/products" routerLinkActive="active">Ürünler</a> }
+    @if (access.can('products.stock')) { <a routerLink="/admin/stock" routerLinkActive="active">QR ile stok</a> }
+    @if (access.can('customers.read')) { <a routerLink="/admin/customers" routerLinkActive="active">Müşteriler</a> }
+    @if (access.can('admin')) {
+      <a routerLink="/admin/roles" routerLinkActive="active">Roller</a>
+      <a routerLink="/admin/permissions" routerLinkActive="active">Endpoint yetkileri</a>
+      <a routerLink="/admin/users" routerLinkActive="active">Kullanıcılar</a>
+    }
   </nav>
   <a class="store-link" routerLink="/">Mağazaya git</a>
 </aside>

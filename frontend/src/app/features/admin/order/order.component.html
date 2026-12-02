@@ -1,15 +1,43 @@
 <section class="feature-page">
   <h2>Siparişler</h2>
-  <p *ngIf="loading">Siparişler yükleniyor...</p>
-  <p *ngIf="error" role="alert">{{ error }}</p>
-  <p *ngIf="!loading && !error && orders.length === 0">Henüz sipariş yok.</p>
-  <div class="data-grid" *ngIf="orders.length">
-    <article class="data-card" *ngFor="let order of orders">
-      <h3>{{ order.description }}</h3>
-      <p>Adres: {{ order.address }}</p>
-      <p>Müşteri: {{ order.customerId }}</p>
-      <p>Ürün sayısı: {{ order.productIds.length }}</p>
-      <p>Kimlik: {{ order.id }}</p>
-    </article>
-  </div>
+  <form class="order-filters" (ngSubmit)="apply()">
+    <label class="form-label mb-0">Müşteri veya sipariş numarası
+      <input class="form-control mt-1" name="search" [(ngModel)]="search" placeholder="Sipariş ara" maxlength="100" />
+    </label>
+    <label class="form-label mb-0">Durum
+      <select class="form-select mt-1" name="status" [(ngModel)]="status">
+        <option value="">Tümü</option><option value="pending">Bekliyor</option><option value="completed">Tamamlandı</option>
+      </select>
+    </label>
+    <button class="btn btn-primary" type="submit">Filtrele</button>
+  </form>
+  @if (error()) { <p class="alert alert-danger" role="alert">{{ error() }}</p> }
+  @if (loading()) { <p class="small text-secondary" role="status">Siparişler yükleniyor…</p> }
+  @if (orders().length) {
+    <div class="order-table table-responsive">
+      <table class="table align-middle mb-0">
+        <thead><tr><th scope="col">Sipariş</th><th scope="col">Müşteri</th><th scope="col">Durum</th><th scope="col" class="text-end">Toplam</th><th scope="col"><span class="visually-hidden">Detay</span></th></tr></thead>
+        <tbody>
+          @for (order of orders(); track order.id) {
+            <tr>
+              <td><strong class="text-nowrap">#{{ order.id.slice(0, 8).toUpperCase() }}</strong><span class="d-block small text-secondary">{{ order.createdDate | date:'dd.MM.yyyy HH:mm' }}</span></td>
+              <td>{{ order.customerName }}<span class="d-block small text-secondary">{{ order.itemCount }} kalem</span></td>
+              <td><span class="badge rounded-pill" [class.text-bg-success]="order.completedAt" [class.text-bg-warning]="!order.completedAt">{{ order.completedAt ? 'Tamamlandı' : 'Bekliyor' }}</span></td>
+              <td class="text-end text-nowrap">{{ order.total === null ? '—' : (order.total | currency:'TRY':'symbol':'1.2-2') }}</td>
+              <td class="text-end"><button class="btn btn-sm btn-outline-primary" (click)="detail(order)" type="button"
+                [attr.aria-label]="'Sipariş detayı ' + order.id.slice(0, 8)">Detay</button></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="d-flex justify-content-between flex-wrap align-items-center gap-2 mt-3">
+      <span class="text-secondary">{{ total() }} sipariş</span>
+      <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-sm btn-outline-secondary" (click)="move(page - 1)" [disabled]="page === 1 || loading()">Önceki</button>
+        <span>{{ page }}. sayfa</span>
+        <button class="btn btn-sm btn-outline-secondary" (click)="move(page + 1)" [disabled]="page * pageSize >= total() || loading()">Sonraki</button>
+      </div>
+    </div>
+  } @else if (!loading() && !error()) { <p class="text-secondary">Sipariş bulunamadı.</p> }
 </section>

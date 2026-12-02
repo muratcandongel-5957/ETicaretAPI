@@ -1,0 +1,50 @@
+<h2 mat-dialog-title id="order-detail-title">Sipariş detayı</h2>
+<mat-dialog-content>
+  @if (error()) { <p class="alert alert-danger" role="alert">{{ error() }}</p> }
+  @if (order(); as detail) {
+    <header class="order-overview">
+      <div>
+        <div class="order-reference-label">Sipariş numarası</div>
+        <strong class="order-reference">{{ detail.id }}</strong>
+        <p class="order-date mb-0">{{ detail.createdDate | date:'dd.MM.yyyy · HH:mm' }}</p>
+        @if (detail.completedAt) {
+          <p class="order-date mb-0">Tamamlanma · {{ detail.completedAt | date:'dd.MM.yyyy HH:mm' }}</p>
+        }
+      </div>
+      <span class="badge rounded-pill" [class.text-bg-success]="detail.completedAt" [class.text-bg-warning]="!detail.completedAt">
+        {{ detail.completedAt ? 'Tamamlandı' : 'Bekliyor' }}
+      </span>
+    </header>
+    <div class="order-meta">
+      <div><h3>Müşteri</h3><p>{{ detail.customerName || detail.customerId }}</p></div>
+      <div><h3>Teslimat adresi</h3><p>{{ detail.address }}</p></div>
+    </div>
+    @if (detail.description) {
+      <div class="order-note"><h3>Sipariş notu</h3><p>{{ detail.description }}</p></div>
+    }
+    <section class="order-lines">
+      <h3>Ürünler</h3>
+      @if (detail.lines?.length) {
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead><tr><th scope="col">Ürün</th><th class="text-end" scope="col">Birim fiyat</th><th class="text-end" scope="col">Adet</th><th class="text-end" scope="col">Tutar</th></tr></thead>
+            <tbody>@for (line of detail.lines; track line.productId) {
+              <tr><th scope="row">{{ line.productName }}</th><td class="text-end text-nowrap">{{ line.unitPrice | currency:'TRY':'symbol':'1.2-2' }}</td>
+                <td class="text-end">{{ line.quantity }}</td><td class="text-end text-nowrap">{{ line.quantity * line.unitPrice | currency:'TRY':'symbol':'1.2-2' }}</td></tr>
+            }</tbody>
+          </table>
+        </div>
+        <div class="order-total"><span>Sipariş toplamı</span><strong>{{ detail.total | currency:'TRY':'symbol':'1.2-2' }}</strong></div>
+      } @else {
+        <ul class="mb-2">@for (name of detail.productNames; track $index) { <li>{{ name }}</li> } @empty { <li>Ürün kaydı yok.</li> }</ul>
+        <p class="small text-secondary">Bu siparişte geçmiş fiyat ve adet bilgisi kayıtlı değil.</p>
+      }
+    </section>
+  } @else if (!error()) { <p role="status">Sipariş yükleniyor…</p> }
+</mat-dialog-content>
+<mat-dialog-actions align="end" class="gap-2">
+  <button type="button" class="btn btn-outline-secondary" [mat-dialog-close]="changed">Kapat</button>
+  @if (order() && !order()?.completedAt && access.can('orders.complete')) {
+    <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="complete()">Siparişi tamamla</button>
+  }
+</mat-dialog-actions>

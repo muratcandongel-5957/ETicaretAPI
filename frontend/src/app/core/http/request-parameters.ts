@@ -1,4 +1,4 @@
-import { HttpHeaders, HttpParams } from '@angular/common/http';
+import { HttpContext, HttpHeaders, HttpParams } from '@angular/common/http';
 
 export interface RequestParameters {
   controller?: string;
@@ -7,4 +7,5 @@ export interface RequestParameters {
   fullEndPoint?: string;
   headers?: HttpHeaders | Record<string, string | string[]>;
   params?: HttpParams | Record<string, string | number | boolean>;
+  context?: HttpContext;
 }

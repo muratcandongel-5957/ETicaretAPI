@@ -1,8 +1,6 @@
 <section class="feature-page">
   <h2>Ürünler</h2>
-  <p>Ürün oluşturun, düzenleyin, görsel yükleyin veya onaylayarak silin.</p>
-
-  <form class="product-form" #productForm="ngForm" (ngSubmit)="save()">
+  <form *ngIf="access.can('products.create') || editingId" class="product-form" #productForm="ngForm" (ngSubmit)="save()">
     <mat-form-field appearance="outline">
       <mat-label>Ürün adı</mat-label>
       <input matInput name="name" [(ngModel)]="form.name" (ngModelChange)="fieldErrors.name = ''"
@@ -38,7 +36,7 @@
   <p *ngIf="message" class="visually-hidden" role="status">{{ message }}</p>
   <p *ngIf="error" role="alert">{{ error }}</p>
   <mat-progress-bar *ngIf="loading" mode="indeterminate" aria-label="Ürünler yükleniyor" />
-  <p *ngIf="!loading && !error && totalCount === 0">Henüz ürün yok.</p>
+  <p *ngIf="access.can('products.read') && !loading && !error && totalCount === 0">Henüz ürün yok.</p>
   <div class="product-table-scroll" *ngIf="products.length">
     <table mat-table [dataSource]="products" aria-label="Ürün listesi">
       <ng-container matColumnDef="name">
@@ -56,9 +54,10 @@
       <ng-container matColumnDef="actions">
         <th mat-header-cell *matHeaderCellDef>İşlem</th>
         <td mat-cell *matCellDef="let product">
-          <button mat-button type="button" (click)="edit(product)">Düzenle</button>
-          <button mat-button type="button" (click)="openImages(product)">Görsel yükle</button>
-          <button mat-button type="button" [appDeleteProduct]="product"
+          <button mat-button type="button" (click)="openQr(product)">QR kod</button>
+          <button *ngIf="access.can('products.update')" mat-button type="button" (click)="edit(product)">Düzenle</button>
+          <button *ngIf="access.can('products.update')" mat-button type="button" (click)="openImages(product)">Görsel yükle</button>
+          <button *ngIf="access.can('products.delete')" mat-button type="button" [appDeleteProduct]="product"
             (productDeleted)="onProductDeleted($event)"
             (productDeleteFailed)="onProductDeleteFailed($event)">Sil</button>
         </td>

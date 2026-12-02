@@ -1,0 +1,24 @@
+.order-overview {
+  background: #152743;
+  color: #fff;
+  border-radius: .85rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: .75rem;
+  flex-wrap: wrap;
+  padding: 1.15rem 1.25rem;
+  margin-block: .4rem 1.2rem;
+}
+.order-reference-label, .order-date { color: #c6d5e8; font-size: .85rem; }
+.order-reference { display: block; overflow-wrap: anywhere; font-size: 1rem; margin-block: .26rem; }
+.order-meta { display: grid; grid-template-columns: 1fr 2fr; gap: 1rem; }
+.order-meta > div, .order-note { border: 1px solid #e2e8f0; border-radius: .7rem; padding: .85rem; }
+.order-note { margin-top: .8rem; }
+.order-meta p, .order-note p { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+h3 { font-size: .93rem; font-weight: 650; margin-bottom: .4rem; color: #334155; }
+.order-lines { margin-top: 1.25rem; }
+.order-lines thead th { color: #475569; background: #f1f5f9; white-space: nowrap; }
+.order-total { display: flex; justify-content: space-between; align-items: center; background: #edf4ff; padding: .8rem 1rem; border-radius: .65rem; color: #142c4e; }
+.order-total strong { font-size: 1.35rem; }
+@media (max-width: 520px) { .order-meta { grid-template-columns: 1fr; gap: .55rem; } }
