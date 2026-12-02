@@ -1,0 +1,53 @@
+:host {
+  display: block;
+}
+
+.store-header {
+  background: #14253a;
+  color: #fff;
+}
+
+.store-header-inner {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin: 0 auto;
+  max-width: 1160px;
+  padding: 1rem 1.5rem;
+}
+
+.store-brand {
+  color: #fff;
+  font-size: 1.3rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.store-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.store-nav a,
+.admin-link {
+  color: #c9d7e6;
+  text-decoration: none;
+}
+
+.store-nav a:hover,
+.store-nav a.active,
+.admin-link:hover {
+  color: #fff;
+}
+
+.admin-link {
+  margin-left: auto;
+}
+
+@media (max-width: 600px) {
+  .admin-link {
+    margin-left: 0;
+  }
+}

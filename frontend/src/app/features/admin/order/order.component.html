@@ -1,0 +1,15 @@
+<section class="feature-page">
+  <h2>Siparişler</h2>
+  <p *ngIf="loading">Siparişler yükleniyor...</p>
+  <p *ngIf="error" role="alert">{{ error }}</p>
+  <p *ngIf="!loading && !error && orders.length === 0">Henüz sipariş yok.</p>
+  <div class="data-grid" *ngIf="orders.length">
+    <article class="data-card" *ngFor="let order of orders">
+      <h3>{{ order.description }}</h3>
+      <p>Adres: {{ order.address }}</p>
+      <p>Müşteri: {{ order.customerId }}</p>
+      <p>Ürün sayısı: {{ order.productIds.length }}</p>
+      <p>Kimlik: {{ order.id }}</p>
+    </article>
+  </div>
+</section>

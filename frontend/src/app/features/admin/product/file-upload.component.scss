@@ -1,0 +1,11 @@
+.file-upload { display: grid; gap: .75rem; padding: 1rem; border: 1px solid #ddd; border-radius: .5rem; }
+.file-upload p { margin: 0; }
+.drop-zone { display: grid; justify-items: center; gap: .75rem; padding: 1.5rem; border: 2px dashed #6890a3; border-radius: .65rem; text-align: center; background: #f8fbfc; }
+.drop-zone.dragging { border-color: #176b94; background: #e9f6fc; }
+.file-upload ul { margin: 0; padding-left: 1.5rem; overflow-wrap: anywhere; }
+.file-upload button { justify-self: start; }
+.image-table-scroll { max-width: 100%; overflow-x: auto; }
+.image-table { width: 100%; border-collapse: collapse; }
+.image-table th, .image-table td { padding: .65rem; border-bottom: 1px solid #ddd; text-align: left; vertical-align: middle; }
+.image-table code { white-space: nowrap; }
+.image-table img { width: 72px; height: 72px; object-fit: cover; border-radius: .35rem; }

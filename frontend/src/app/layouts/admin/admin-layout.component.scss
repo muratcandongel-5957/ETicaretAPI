@@ -1,0 +1,26 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.admin-layout {
+  display: grid;
+  grid-template-columns: 235px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.admin-workspace {
+  min-width: 0;
+}
+
+.admin-content {
+  margin: 0 auto;
+  max-width: 1200px;
+  padding: 2rem clamp(1rem, 4vw, 3rem);
+}
+
+@media (max-width: 700px) {
+  .admin-layout {
+    grid-template-columns: 1fr;
+  }
+}

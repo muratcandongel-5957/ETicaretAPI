@@ -1,0 +1,14 @@
+<header class="store-header">
+  <div class="store-header-inner">
+    <a class="store-brand" routerLink="/">ECommerce</a>
+    <nav class="store-nav" aria-label="Mağaza sayfaları">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Ana sayfa</a>
+      <a routerLink="/products" routerLinkActive="active">Ürünler</a>
+      <a routerLink="/basket" routerLinkActive="active">Sepet</a>
+    </nav>
+    <a *appIdentityCheck="'admin'" class="admin-link" routerLink="/admin">Yönetim</a>
+    <a *appIdentityCheck="'anonymous'" routerLink="/login">Giriş yap</a>
+    <a *appIdentityCheck="'anonymous'" routerLink="/register">Kayıt ol</a>
+    <button *appIdentityCheck="'authenticated'" class="btn btn-link" (click)="auth.logout()">Çıkış yap</button>
+  </div>
+</header>

@@ -1,0 +1,73 @@
+<section class="feature-page">
+  <h2>Ürünler</h2>
+  <p>Ürün oluşturun, düzenleyin, görsel yükleyin veya onaylayarak silin.</p>
+
+  <form class="product-form" #productForm="ngForm" (ngSubmit)="save()">
+    <mat-form-field appearance="outline">
+      <mat-label>Ürün adı</mat-label>
+      <input matInput name="name" [(ngModel)]="form.name" (ngModelChange)="fieldErrors.name = ''"
+        #nameControl="ngModel" required maxlength="200" />
+      <mat-error *ngIf="nameControl.errors?.['required']">Ürün adı zorunludur.</mat-error>
+      <mat-error *ngIf="nameControl.errors?.['maxlength']">Ürün adı en fazla 200 karakter olabilir.</mat-error>
+    </mat-form-field>
+    <small *ngIf="fieldErrors.name" class="field-error" role="alert">{{ fieldErrors.name }}</small>
+    <mat-form-field appearance="outline">
+      <mat-label>Stok</mat-label>
+      <input matInput name="stock" type="number" min="0" step="1" [(ngModel)]="form.stock"
+        (ngModelChange)="fieldErrors.stock = ''" #stockControl="ngModel" required />
+      <mat-error *ngIf="stockControl.errors?.['required']">Stok zorunludur.</mat-error>
+      <mat-error *ngIf="stockControl.errors?.['min']">Stok sıfırdan küçük olamaz.</mat-error>
+    </mat-form-field>
+    <small *ngIf="fieldErrors.stock" class="field-error" role="alert">{{ fieldErrors.stock }}</small>
+    <mat-form-field appearance="outline">
+      <mat-label>Fiyat</mat-label>
+      <input matInput name="price" type="number" min="0" step="1" [(ngModel)]="form.price"
+        (ngModelChange)="fieldErrors.price = ''" #priceControl="ngModel" required />
+      <mat-error *ngIf="priceControl.errors?.['required']">Fiyat zorunludur.</mat-error>
+      <mat-error *ngIf="priceControl.errors?.['min']">Fiyat sıfırdan küçük olamaz.</mat-error>
+    </mat-form-field>
+    <small *ngIf="fieldErrors.price" class="field-error" role="alert">{{ fieldErrors.price }}</small>
+    <div class="form-actions">
+      <button mat-flat-button type="submit" [disabled]="productForm.invalid || saving">
+        {{ editingId ? 'Güncelle' : 'Oluştur' }}
+      </button>
+      <button *ngIf="editingId" mat-stroked-button type="button" (click)="cancelEdit()">Vazgeç</button>
+    </div>
+  </form>
+
+  <p *ngIf="message" class="visually-hidden" role="status">{{ message }}</p>
+  <p *ngIf="error" role="alert">{{ error }}</p>
+  <mat-progress-bar *ngIf="loading" mode="indeterminate" aria-label="Ürünler yükleniyor" />
+  <p *ngIf="!loading && !error && totalCount === 0">Henüz ürün yok.</p>
+  <div class="product-table-scroll" *ngIf="products.length">
+    <table mat-table [dataSource]="products" aria-label="Ürün listesi">
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>Ürün adı</th>
+        <td mat-cell *matCellDef="let product">{{ product.name }}</td>
+      </ng-container>
+      <ng-container matColumnDef="stock">
+        <th mat-header-cell *matHeaderCellDef>Stok</th>
+        <td mat-cell *matCellDef="let product">{{ product.stock }}</td>
+      </ng-container>
+      <ng-container matColumnDef="price">
+        <th mat-header-cell *matHeaderCellDef>Fiyat</th>
+        <td mat-cell *matCellDef="let product">{{ product.price }}</td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>İşlem</th>
+        <td mat-cell *matCellDef="let product">
+          <button mat-button type="button" (click)="edit(product)">Düzenle</button>
+          <button mat-button type="button" (click)="openImages(product)">Görsel yükle</button>
+          <button mat-button type="button" [appDeleteProduct]="product"
+            (productDeleted)="onProductDeleted($event)"
+            (productDeleteFailed)="onProductDeleteFailed($event)">Sil</button>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    </table>
+  </div>
+  <mat-paginator *ngIf="totalCount > 0" [length]="totalCount" [pageIndex]="pageIndex"
+    [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions" [disabled]="loading"
+    showFirstLastButtons (page)="onPage($event)" aria-label="Ürün sayfaları" />
+</section>

@@ -1,0 +1,67 @@
+:host {
+  display: block;
+}
+
+.admin-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  background: #14253a;
+  color: #fff;
+  min-height: 100%;
+  padding: 1.5rem 1rem;
+}
+
+.admin-brand {
+  color: #fff;
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.admin-brand span {
+  display: block;
+  color: #a8c5df;
+  font-size: 0.8rem;
+  font-weight: 400;
+  margin-top: 0.25rem;
+}
+
+.admin-nav {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.admin-nav a,
+.store-link {
+  border-radius: 0.5rem;
+  color: #dce8f5;
+  padding: 0.7rem 0.8rem;
+  text-decoration: none;
+}
+
+.admin-nav a:hover,
+.admin-nav a.active,
+.store-link:hover {
+  background: #294866;
+  color: #fff;
+}
+
+.store-link {
+  margin-top: auto;
+}
+
+@media (max-width: 700px) {
+  .admin-sidebar {
+    gap: 1rem;
+  }
+
+  .admin-nav {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .store-link {
+    margin-top: 0;
+  }
+}

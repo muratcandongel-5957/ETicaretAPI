@@ -1,0 +1,7 @@
+<h2 mat-dialog-title>{{ product.name }} görselleri</h2>
+<mat-dialog-content>
+  <app-file-upload [productId]="product.id" />
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>Kapat</button>
+</mat-dialog-actions>

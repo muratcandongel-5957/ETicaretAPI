@@ -1,0 +1,53 @@
+<div class="file-upload">
+  <p>JPEG, PNG veya WebP seçin (dosya başına en fazla 5 MB, bir defada en fazla 5 dosya).</p>
+  <div class="drop-zone" [class.dragging]="dragging" (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave($event)" (drop)="dropFiles($event)">
+    <span>Ürün görsellerini buraya sürükleyin veya bilgisayarınızdan seçin.</span>
+    <input #fileInput id="product-images" class="visually-hidden" type="file" multiple
+      accept="image/jpeg,image/png,image/webp" aria-label="Ürün görsellerini seç"
+      [disabled]="uploading" (change)="selectFiles($event)" />
+    <button mat-stroked-button type="button" [disabled]="uploading"
+      (click)="fileInput.click()">Dosya seç</button>
+  </div>
+  <ul *ngIf="selectedFiles.length" aria-label="Seçilen görseller">
+    <li *ngFor="let file of selectedFiles">{{ file.name }}</li>
+  </ul>
+  <button mat-flat-button type="button" [disabled]="uploading || !!error || !selectedFiles.length"
+    (click)="upload(fileInput)">Görselleri yükle</button>
+  <mat-progress-bar *ngIf="uploading" mode="determinate" [value]="progress"
+    [attr.aria-label]="'Yükleme yüzde ' + progress" />
+  <p *ngIf="error" role="alert">{{ error }}</p>
+  <p *ngIf="loading" role="status">Görseller yükleniyor...</p>
+  <p *ngIf="!loading && !images.length">Henüz görsel yüklenmedi.</p>
+  <div class="image-table-scroll" *ngIf="images.length">
+    <table class="image-table" aria-label="Ürün görseli dosya kayıtları">
+      <thead>
+        <tr>
+          <th scope="col">Önizleme</th>
+          <th scope="col">Kayıt ID</th>
+          <th scope="col">Dosya adı</th>
+          <th scope="col">Göreli yol</th>
+          <th scope="col">Dosya türü</th>
+          <th scope="col">Boyut</th>
+          <th scope="col">Kaydedilme</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let image of images">
+          <td>
+            <a [href]="image.url" target="_blank" rel="noopener"
+              [attr.aria-label]="'Görseli aç: ' + image.fileName">
+              <img [src]="image.url" [alt]="image.fileName" loading="lazy" />
+            </a>
+          </td>
+          <td><code>{{ image.id }}</code></td>
+          <td>{{ image.fileName }}</td>
+          <td><code>{{ image.path }}/{{ image.fileName }}</code></td>
+          <td>{{ image.fileType }}</td>
+          <td>{{ image.sizeBytes }} B</td>
+          <td>{{ formatDate(image.createdDate) }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

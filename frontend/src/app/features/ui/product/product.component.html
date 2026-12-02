@@ -1,0 +1,40 @@
+<section class="feature-page">
+  <h2>Ürünler</h2>
+  <p>Ürünleri keşfedin.</p>
+  <form class="row g-2 align-items-end mb-3" (ngSubmit)="applyFilters()">
+    <div class="col-12 col-md-4">
+      <label class="form-label" for="product-search-name">Ürün adı</label>
+      <input id="product-search-name" class="form-control" name="name" [(ngModel)]="filters.name" maxlength="200" placeholder="Ürün ara" />
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label" for="product-search-min">En düşük fiyat</label>
+      <input id="product-search-min" class="form-control" name="minPrice" type="number" min="0" [(ngModel)]="filters.minPrice" />
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label" for="product-search-max">En yüksek fiyat</label>
+      <input id="product-search-max" class="form-control" name="maxPrice" type="number" min="0" [(ngModel)]="filters.maxPrice" />
+    </div>
+    <div class="col-6 col-md-2 form-check ms-md-2">
+      <input id="product-search-stock" class="form-check-input" name="inStock" type="checkbox" [(ngModel)]="filters.inStock" />
+      <label class="form-check-label" for="product-search-stock">Stokta olanlar</label>
+    </div>
+    <div class="col-6 col-md-auto"><button class="btn btn-primary" type="submit">Ara</button></div>
+  </form>
+  <p *ngIf="loading">Ürünler yükleniyor...</p>
+  <p *ngIf="error" role="alert">{{ error }}</p>
+  <p *ngIf="!loading && !error && products.length === 0">Ürün bulunamadı.</p>
+  <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 mt-1" *ngIf="products.length">
+    <div class="col" *ngFor="let product of products">
+      <article class="card h-100 shadow-sm">
+        <div class="card-body">
+          <h3 class="card-title h5">{{ product.name }}</h3>
+          <p class="card-text">Fiyat: {{ product.price }}</p>
+          <p class="card-text">Stok: {{ product.stock }}</p>
+        </div>
+      </article>
+    </div>
+  </div>
+  <mat-paginator *ngIf="totalCount > 0" [length]="totalCount" [pageIndex]="pageIndex"
+    [pageSize]="pageSize" [pageSizeOptions]="pageSizeOptions" [disabled]="loading"
+    showFirstLastButtons (page)="onPage($event)" aria-label="Mağaza ürün sayfaları" />
+</section>

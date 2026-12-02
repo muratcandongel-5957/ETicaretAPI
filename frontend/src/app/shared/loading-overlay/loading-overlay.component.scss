@@ -1,0 +1,22 @@
+.loading-overlay {
+  align-items: center;
+  background: rgb(20 37 58 / 38%);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  position: fixed;
+  z-index: 1200;
+}
+
+.loading-panel {
+  align-items: center;
+  background: #fff;
+  border-radius: 1rem;
+  box-shadow: 0 12px 36px rgb(20 37 58 / 20%);
+  color: #1c2834;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  min-width: 180px;
+  padding: 1.5rem;
+}

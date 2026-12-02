@@ -1,0 +1,12 @@
+<section class="feature-page">
+  <h2>Müşteriler</h2>
+  <p *ngIf="loading">Müşteriler yükleniyor...</p>
+  <p *ngIf="error" role="alert">{{ error }}</p>
+  <p *ngIf="!loading && !error && customers.length === 0">Henüz müşteri yok.</p>
+  <div class="data-grid" *ngIf="customers.length">
+    <article class="data-card" *ngFor="let customer of customers">
+      <h3>{{ customer.name }}</h3>
+      <p>Kimlik: {{ customer.id }}</p>
+    </article>
+  </div>
+</section>
